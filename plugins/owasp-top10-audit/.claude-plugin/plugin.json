@@ -1,8 +1,0 @@
-{
-  "name": "owasp-top10-audit",
-  "version": "1.0.0",
-  "description": "Audit de sécurité selon le Top 10 OWASP 2025 : code, configuration, dépendances et CI/CD, avec rapport par catégorie, gravité, emplacement et correctif.",
-  "author": { "name": "labibi" },
-  "license": "MIT",
-  "keywords": ["security", "owasp", "owasp-top-10", "audit", "code-review", "supply-chain"]
-}
