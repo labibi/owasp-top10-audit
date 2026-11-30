@@ -1,213 +1,213 @@
 ---
 name: owasp-top10-audit
-description: Audit de sécurité d'un projet selon le Top 10 OWASP 2025 — code source, fichiers de configuration, dépendances et pipeline CI/CD — avec un rapport par catégorie (A01 à A10), la gravité, l'emplacement exact et un correctif proposé. Utiliser ce skill dès que l'utilisateur demande de vérifier, auditer, relire ou scanner la sécurité d'une application, d'un dépôt, d'une API ou d'un extrait de code, qu'il mentionne OWASP, « Top 10 », des failles, des vulnérabilités, l'injection SQL, XSS, SSRF, le contrôle d'accès, des secrets dans le code, des dépendances vulnérables ou une revue de sécurité avant mise en production, même s'il ne cite pas OWASP explicitement.
+description: Security audit of a project against the OWASP Top 10 2025 — source code, configuration files, dependencies and CI/CD pipeline — with a report per category (A01 to A10), severity, exact location and a proposed fix. Use this skill whenever the user asks to check, audit, review or scan the security of an application, repository, API or code snippet, or mentions OWASP, "Top 10", security flaws, vulnerabilities, SQL injection, XSS, SSRF, access control, secrets in code, vulnerable dependencies or a pre-production security review, even if they don't name OWASP explicitly.
 ---
 
-# Audit Top 10 OWASP 2025
+# OWASP Top 10 2025 Audit
 
-Ce skill sert à vérifier un projet réel face aux dix catégories du Top 10 OWASP 2025. Il ne regarde pas seulement le code : dans l'édition 2025, la mauvaise configuration (A02) et la chaîne d'approvisionnement logicielle (A03) sont aux 2e et 3e places, et ces risques se trouvent surtout dans les fichiers de config, les manifestes de dépendances et le pipeline de build. Un audit qui ne lit que le code passe à côté de deux des trois premiers risques.
+This skill checks a real project against the ten categories of the OWASP Top 10 2025. It does not only look at code: in the 2025 edition, Security Misconfiguration (A02) and Software Supply Chain Failures (A03) rank 2nd and 3rd, and those risks live mostly in configuration files, dependency manifests and the build pipeline. An audit that reads only the code misses two of the top three risks.
 
-Le résultat attendu est un rapport que l'utilisateur peut lire et utiliser tout de suite : un tableau des dix catégories, puis chaque problème avec sa preuve, sa gravité et un correctif concret. Le skill **propose** des correctifs mais **ne modifie pas** le code, sauf si l'utilisateur le demande explicitement.
+The expected result is a report the user can read and act on right away: a table of the ten categories, then each issue with its evidence, severity and a concrete fix. The skill **proposes** fixes but **does not modify** the code unless the user explicitly asks.
 
-Rédige le rapport dans la langue de l'utilisateur.
+Write the report in the user's language.
 
-## Les dix catégories (édition 2025)
+## The ten categories (2025 edition)
 
-| Code | Catégorie | Changement par rapport à 2021 |
+| Code | Category | Change from 2021 |
 |---|---|---|
-| A01 | Broken Access Control (contrôle d'accès défaillant) | Reste n°1 ; inclut désormais le SSRF |
-| A02 | Security Misconfiguration (mauvaise configuration) | Monte de la 5e à la 2e place |
-| A03 | Software Supply Chain Failures (chaîne d'approvisionnement) | Nouvelle ; élargit « composants vulnérables et obsolètes » aux dépendances, au build et à la distribution |
-| A04 | Cryptographic Failures (défaillances cryptographiques) | Descend de la 2e à la 4e place |
-| A05 | Injection | Descend de la 3e à la 5e place ; inclut le XSS |
-| A06 | Insecure Design (conception non sécurisée) | Descend de la 4e à la 6e place |
-| A07 | Authentication Failures (défaillances d'authentification) | Renommée |
-| A08 | Software or Data Integrity Failures (intégrité des logiciels et des données) | Inchangée ; intégrité des artefacts et frontières de confiance |
-| A09 | Security Logging & Alerting Failures (journalisation et alertes) | Renommée pour insister sur l'alerte |
-| A10 | Mishandling of Exceptional Conditions (mauvaise gestion des conditions exceptionnelles) | Nouvelle : erreurs mal gérées, erreurs de logique, « fail open » |
+| A01 | Broken Access Control | Still #1; now includes SSRF |
+| A02 | Security Misconfiguration | Up from #5 to #2 |
+| A03 | Software Supply Chain Failures | New; expands "Vulnerable and Outdated Components" to dependencies, build systems and distribution |
+| A04 | Cryptographic Failures | Down from #2 to #4 |
+| A05 | Injection | Down from #3 to #5; includes XSS |
+| A06 | Insecure Design | Down from #4 to #6 |
+| A07 | Authentication Failures | Renamed |
+| A08 | Software or Data Integrity Failures | Unchanged; artifact integrity and trust boundaries |
+| A09 | Security Logging & Alerting Failures | Renamed to stress alerting |
+| A10 | Mishandling of Exceptional Conditions | New: improper error handling, logic errors, failing open |
 
-## Déroulé
+## Workflow
 
-### 0. Vérifier que l'édition est toujours la plus récente
+### 0. Check that the edition is still the latest
 
-Ce skill a été écrit pour l'édition 2025. OWASP publie une nouvelle édition environ tous les quatre ans (2017, 2021, 2025…). Si un outil de recherche web est disponible, fais une recherche rapide (« OWASP Top 10 latest edition ») avant l'audit :
+This skill was written for the 2025 edition. OWASP publishes a new edition roughly every four years (2017, 2021, 2025…). If a web search tool is available, run a quick search ("OWASP Top 10 latest edition") before the audit:
 
-- S'il n'existe rien de plus récent que 2025, continue normalement.
-- Si une édition plus récente existe, dis-le à l'utilisateur en une ligne en haut du rapport, récupère la nouvelle liste sur le site officiel d'OWASP et classe les problèmes selon cette nouvelle liste. Les points de contrôle ci-dessous restent valables : la plupart des risques se retrouvent d'une édition à l'autre, sous un autre numéro ou un autre nom. Signale aussi que le skill mérite d'être mis à jour.
-- Sans recherche web, utilise l'édition 2025 et indique dans le périmètre que le rapport suit l'édition 2025.
+- If nothing newer than 2025 exists, continue normally.
+- If a newer edition exists, say so in one line at the top of the report, fetch the new list from the official OWASP site and classify the issues according to it. The checks below remain valid: most risks carry over from one edition to the next under a different number or name. Also mention that the skill should be updated.
+- Without web search, use the 2025 edition and state in the scope that the report follows the 2025 edition.
 
-### 1. Délimiter le périmètre
+### 1. Define the scope
 
-Commence par un inventaire rapide, pour savoir quoi lire et ne rien oublier :
+Start with a quick inventory so you know what to read and miss nothing:
 
-- **Langages et frameworks** (Express, Next.js, Django, Flask, FastAPI, Laravel, Symfony, Spring, Rails, ASP.NET…). Le framework compte : beaucoup de protections (échappement des templates, CSRF, requêtes paramétrées de l'ORM) existent par défaut, et une faille vient souvent du fait qu'on les contourne.
-- **Points d'entrée** : routes, contrôleurs, endpoints d'API, résolveurs GraphQL, jobs, webhooks, CLI.
-- **Configuration** : `.env*`, `settings.py`, `config/*.yml|json`, `application.properties`, `appsettings.json`, `nginx.conf`, `Dockerfile`, `docker-compose.yml`, manifestes Kubernetes, Terraform, `next.config.js`, `vercel.json`.
-- **Dépendances** : `package.json` + lockfile, `requirements*.txt` / `pyproject.toml` / `poetry.lock`, `composer.json` / `.lock`, `pom.xml` / `build.gradle`, `Gemfile.lock`, `go.mod`, `Cargo.toml`, `.npmrc` / `pip.conf`.
-- **CI/CD** : `.github/workflows/*`, `.gitlab-ci.yml`, `Jenkinsfile`, scripts de déploiement.
+- **Languages and frameworks** (Express, Next.js, Django, Flask, FastAPI, Laravel, Symfony, Spring, Rails, ASP.NET…). The framework matters: many protections (template escaping, CSRF, parameterized ORM queries) exist by default, and a flaw often comes from bypassing them.
+- **Entry points**: routes, controllers, API endpoints, GraphQL resolvers, jobs, webhooks, CLIs.
+- **Configuration**: `.env*`, `settings.py`, `config/*.yml|json`, `application.properties`, `appsettings.json`, `nginx.conf`, `Dockerfile`, `docker-compose.yml`, Kubernetes manifests, Terraform, `next.config.js`, `vercel.json`.
+- **Dependencies**: `package.json` + lockfile, `requirements*.txt` / `pyproject.toml` / `poetry.lock`, `composer.json` / `.lock`, `pom.xml` / `build.gradle`, `Gemfile.lock`, `go.mod`, `Cargo.toml`, `.npmrc` / `pip.conf`.
+- **CI/CD**: `.github/workflows/*`, `.gitlab-ci.yml`, `Jenkinsfile`, deployment scripts.
 
-Si l'utilisateur n'a donné qu'un extrait de code, audite ce qu'il y a et indique clairement dans le rapport les catégories qui n'ont pas pu être vérifiées faute de config ou de manifestes. C'est plus honnête qu'un « OK » trompeur.
+If the user only gave a code snippet, audit what is there and state clearly in the report which categories could not be checked for lack of configuration or manifests. That is more honest than a misleading "OK".
 
-Sur un gros dépôt, priorise : authentification, autorisation, endpoints qui touchent des données sensibles, téléversement de fichiers, paiement, administration. Dis ce que tu as laissé de côté.
+On a large repository, prioritize: authentication, authorization, endpoints handling sensitive data, file uploads, payments, administration. Say what you left aside.
 
-### 2. Vérifier chaque catégorie
+### 2. Check each category
 
-Pour chaque catégorie, cherche activement avec les points ci-dessous (grep, lecture des fichiers clés). Les listes ne sont pas exhaustives : ce sont des pistes de départ pour orienter la lecture.
+For each category, look actively using the pointers below (grep, reading key files). The lists are not exhaustive: they are starting points to guide the reading.
 
-**A01 — Contrôle d'accès (+ SSRF)**
-- Routes ou endpoints sensibles sans middleware ou décorateur d'authentification ou de rôle ; une route admin protégée côté interface seulement.
-- IDOR : un objet chargé par un identifiant venu de la requête (`req.params.id`, `request.GET['id']`) sans vérifier qu'il appartient à l'utilisateur connecté.
-- Rôle ou droits lus depuis un champ contrôlé par le client (body, cookie non signé, en-tête, champ caché).
-- Mass assignment : `Model.update(req.body)`, `**request.data`, `$request->all()` sans liste blanche des champs.
-- Parcours de chemin : chemin de fichier construit avec une entrée utilisateur sans normalisation ni vérification du dossier racine.
-- CORS : `Access-Control-Allow-Origin: *` avec des cookies ou des identifiants, ou origine reflétée sans liste blanche.
-- SSRF : requête HTTP vers une URL fournie par l'utilisateur (`fetch(url)`, `requests.get(url)`, `file_get_contents($url)`) sans liste blanche ni blocage des adresses internes (169.254.169.254, localhost, réseaux privés).
-- Absence de protection CSRF sur les actions qui modifient des données, quand l'authentification passe par des cookies.
+**A01 — Access control (+ SSRF)**
+- Sensitive routes or endpoints without an authentication or role middleware/decorator; an admin route protected only in the UI.
+- IDOR: an object loaded by an identifier from the request (`req.params.id`, `request.GET['id']`) without checking that it belongs to the logged-in user.
+- Role or permissions read from a client-controlled field (body, unsigned cookie, header, hidden field).
+- Mass assignment: `Model.update(req.body)`, `**request.data`, `$request->all()` without an allowlist of fields.
+- Path traversal: a file path built from user input without normalization or a root-directory check.
+- CORS: `Access-Control-Allow-Origin: *` with cookies or credentials, or a reflected origin without an allowlist.
+- SSRF: an HTTP request to a user-supplied URL (`fetch(url)`, `requests.get(url)`, `file_get_contents($url)`) without an allowlist or blocking of internal addresses (169.254.169.254, localhost, private ranges).
+- No CSRF protection on state-changing actions when authentication relies on cookies.
 
-**A02 — Mauvaise configuration**
-- Mode debug en production : `DEBUG = True`, `app.run(debug=True)`, `APP_DEBUG=true`, traces d'erreur détaillées renvoyées au client.
-- Secrets par défaut ou d'exemple : `SECRET_KEY = 'changeme'`, mots de passe admin par défaut, `.env` versionné.
-- En-têtes de sécurité absents (pas de Helmet ou équivalent) : CSP, HSTS, `X-Content-Type-Options`, `frame-ancestors` / `X-Frame-Options`.
-- Cookies de session sans `Secure`, `HttpOnly` ou `SameSite`.
-- `ALLOWED_HOSTS = ['*']`, liste de répertoires activée, console d'admin ou Swagger exposés sans protection.
-- Conteneurs : exécution en root, image `:latest`, ports de base de données publiés sur `0.0.0.0`, secrets en `ENV` ou en `ARG` dans le Dockerfile.
-- Cloud et IaC : bucket public, groupe de sécurité ouvert à `0.0.0.0/0` sur des ports d'administration.
-- XML : parseurs avec entités externes activées (XXE).
+**A02 — Security misconfiguration**
+- Debug mode in production: `DEBUG = True`, `app.run(debug=True)`, `APP_DEBUG=true`, detailed error traces returned to the client.
+- Default or sample secrets: `SECRET_KEY = 'changeme'`, default admin passwords, a committed `.env`.
+- Missing security headers (no Helmet or equivalent): CSP, HSTS, `X-Content-Type-Options`, `frame-ancestors` / `X-Frame-Options`.
+- Session cookies without `Secure`, `HttpOnly` or `SameSite`.
+- `ALLOWED_HOSTS = ['*']`, directory listing enabled, admin console or Swagger exposed without protection.
+- Containers: running as root, `:latest` image, database ports published on `0.0.0.0`, secrets in `ENV` or `ARG` in the Dockerfile.
+- Cloud and IaC: public bucket, security group open to `0.0.0.0/0` on admin ports.
+- XML: parsers with external entities enabled (XXE).
 
-**A03 — Chaîne d'approvisionnement**
-- Pas de lockfile, ou lockfile non versionné ; versions non épinglées (`*`, `latest`, plages très larges) pour des paquets critiques.
-- Versions connues comme vulnérables ou abandonnées. Si un outil est disponible et que le réseau le permet, lance-le : `npm audit --json`, `pip-audit`, `composer audit`, `osv-scanner`, `mvn dependency-check`. Sinon, signale ce que tu sais d'une version précise, en précisant que c'est d'après tes connaissances et que la base de vulnérabilités doit être consultée pour confirmer. N'invente jamais un numéro de CVE.
-- Noms de paquets suspects (typosquatting, faute de frappe sur un paquet populaire), dépendances installées depuis une URL Git ou un tarball, registre non officiel dans `.npmrc` / `pip.conf`, `--extra-index-url` (risque de confusion de dépendances).
-- Scripts `postinstall` / `preinstall` inattendus.
-- CI : actions tierces référencées par une branche ou un tag mobile au lieu d'un SHA, `curl … | sh` dans le build, permissions du `GITHUB_TOKEN` trop larges, `pull_request_target` qui exécute le code d'une PR.
+**A03 — Software supply chain**
+- No lockfile, or an uncommitted lockfile; unpinned versions (`*`, `latest`, very wide ranges) for critical packages.
+- Versions known to be vulnerable or abandoned. If a tool is available and the network allows it, run it: `npm audit --json`, `pip-audit`, `composer audit`, `osv-scanner`, `mvn dependency-check`. Otherwise, report what you know about a specific version, stating that it comes from your own knowledge and must be confirmed against a vulnerability database. Never invent a CVE number.
+- Suspicious package names (typosquatting, a misspelling of a popular package), dependencies installed from a Git URL or tarball, an unofficial registry in `.npmrc` / `pip.conf`, `--extra-index-url` (dependency confusion risk).
+- Unexpected `postinstall` / `preinstall` scripts.
+- CI: third-party actions referenced by a branch or mutable tag instead of a SHA, `curl … | sh` in the build, overly broad `GITHUB_TOKEN` permissions, `pull_request_target` running a PR's code.
 
-**A04 — Cryptographie**
-- Mots de passe hachés avec MD5, SHA-1 ou SHA-256 sans sel ni étirement, au lieu de bcrypt, scrypt ou Argon2 ; mots de passe stockés en clair ou chiffrés de façon réversible.
-- Algorithmes faibles : DES, RC4, AES en mode ECB, IV fixe ou réutilisé, clés codées en dur.
-- Aléatoire non cryptographique pour des jetons : `Math.random()`, `random.random()`, `rand()`.
-- TLS désactivé ou non vérifié : `verify=False`, `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, HTTP en clair pour des données sensibles.
-- Secrets dans le code : clés d'API, jetons, clés privées. Dans le rapport, masque la valeur (`sk_live_****abcd`) et recommande de la révoquer, pas seulement de la retirer du code, puisqu'elle reste dans l'historique Git.
+**A04 — Cryptography**
+- Passwords hashed with MD5, SHA-1 or SHA-256 without salt or stretching, instead of bcrypt, scrypt or Argon2; passwords stored in plaintext or reversibly encrypted.
+- Weak algorithms: DES, RC4, AES in ECB mode, fixed or reused IVs, hard-coded keys.
+- Non-cryptographic randomness for tokens: `Math.random()`, `random.random()`, `rand()`.
+- TLS disabled or unverified: `verify=False`, `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, plain HTTP for sensitive data.
+- Secrets in code: API keys, tokens, private keys. In the report, mask the value (`sk_live_****abcd`) and recommend revoking it, not just removing it from the code, since it stays in the Git history.
 
-**A05 — Injection (y compris XSS)**
-- SQL ou NoSQL construit par concaténation ou interpolation : `"SELECT … " + id`, f-strings, `${}` dans `query()`, `raw()` / `extra()` de l'ORM, `$where` MongoDB ou objet de requête venant directement du body.
-- Commandes système : `exec`, `child_process.exec`, `os.system`, `subprocess(..., shell=True)`, `shell_exec`, `Runtime.exec` avec une entrée utilisateur.
-- XSS : `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `|safe`, `{!! !!}`, `mark_safe`, échappement des templates désactivé, réponse HTML construite par concaténation.
-- `eval`, `new Function`, désérialisation non sûre (`pickle.loads`, `yaml.load` sans SafeLoader, `unserialize`, `ObjectInputStream`) sur des données externes.
-- Injection de template côté serveur (SSTI), LDAP, XPath, en-têtes HTTP (CRLF).
-- Application avec un LLM : prompt construit avec des données non fiables et sortie du modèle exécutée ou rendue sans contrôle (injection de prompt).
+**A05 — Injection (including XSS)**
+- SQL or NoSQL built by concatenation or interpolation: `"SELECT … " + id`, f-strings, `${}` in `query()`, ORM `raw()` / `extra()`, MongoDB `$where` or a query object taken straight from the body.
+- System commands: `exec`, `child_process.exec`, `os.system`, `subprocess(..., shell=True)`, `shell_exec`, `Runtime.exec` with user input.
+- XSS: `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `|safe`, `{!! !!}`, `mark_safe`, template escaping disabled, HTML responses built by concatenation.
+- `eval`, `new Function`, unsafe deserialization (`pickle.loads`, `yaml.load` without SafeLoader, `unserialize`, `ObjectInputStream`) of external data.
+- Server-side template injection (SSTI), LDAP, XPath, HTTP header injection (CRLF).
+- LLM-backed applications: prompts built from untrusted data and model output executed or rendered without checks (prompt injection).
 
-**A06 — Conception non sécurisée**
-Ce type de risque se voit rarement ligne par ligne. Regarde la logique métier :
-- Pas de limitation de débit (rate limiting) sur la connexion, la réinitialisation de mot de passe, l'envoi de SMS ou d'e-mails, les endpoints coûteux.
-- Flux métier contournables : paiement validé côté client, prix ou quantité envoyés par le client et acceptés tels quels, étapes sautables, quantités négatives.
-- Questions secrètes comme moyen de récupération, absence de séparation entre locataires dans une appli multi-clients.
-- Puis pose à l'utilisateur au maximum 3 à 5 questions de conception ciblées sur ce que le code ne montre pas (voir l'étape 4).
+**A06 — Insecure design**
+This kind of risk rarely shows up line by line. Look at the business logic:
+- No rate limiting on login, password reset, SMS or email sending, expensive endpoints.
+- Bypassable business flows: payment validated client-side, price or quantity sent by the client and accepted as is, skippable steps, negative quantities.
+- Security questions as a recovery method, no tenant separation in a multi-tenant app.
+- Then ask the user at most 3 to 5 targeted design questions about what the code does not show (see step 4).
 
-**A07 — Authentification**
-- Pas de limite ni de blocage après plusieurs échecs de connexion ; pas de MFA possible pour les comptes admin.
-- Politique de mot de passe absente ; messages qui révèlent si un compte existe.
-- Sessions : identifiant non régénéré après connexion, pas d'expiration, déconnexion qui n'invalide pas la session côté serveur.
-- JWT : `alg: none` accepté, secret faible ou codé en dur, signature non vérifiée (`jwt.decode` sans vérification), pas d'expiration, jeton stocké dans `localStorage` alors que l'appli a du XSS.
-- Jetons de réinitialisation prévisibles, sans expiration ou réutilisables ; comparaison de secrets non constante dans le temps.
+**A07 — Authentication**
+- No limit or lockout after repeated failed logins; no MFA available for admin accounts.
+- No password policy; messages that reveal whether an account exists.
+- Sessions: identifier not regenerated after login, no expiry, logout that does not invalidate the session server-side.
+- JWT: `alg: none` accepted, weak or hard-coded secret, signature not verified (`jwt.decode` without verification), no expiry, token stored in `localStorage` while the app has XSS.
+- Predictable, non-expiring or reusable reset tokens; non-constant-time secret comparison.
 
-**A08 — Intégrité des logiciels et des données**
-- Scripts chargés depuis un CDN sans attribut `integrity` (SRI).
-- Mises à jour, plugins ou artefacts téléchargés et exécutés sans vérification de signature ou de somme de contrôle.
-- Webhooks acceptés sans vérifier leur signature (Stripe, GitHub…).
-- Données sérialisées, cookies ou jetons fiables seulement parce qu'ils viennent du client, sans signature ou MAC.
-- Pipeline : artefact construit dans un job et déployé depuis un autre sans contrôle d'intégrité ; cache de build partagé entre branches non fiables.
+**A08 — Software and data integrity**
+- Scripts loaded from a CDN without an `integrity` attribute (SRI).
+- Updates, plugins or artifacts downloaded and executed without signature or checksum verification.
+- Webhooks accepted without verifying their signature (Stripe, GitHub…).
+- Serialized data, cookies or tokens trusted only because they come from the client, without a signature or MAC.
+- Pipeline: an artifact built in one job and deployed from another without an integrity check; build cache shared between untrusted branches.
 
-**A09 — Journalisation et alertes**
-- Événements de sécurité non journalisés : échecs de connexion, refus d'accès, changements de droits, actions admin.
-- Données sensibles dans les logs : mots de passe, jetons, numéros de carte, corps complets de requêtes.
-- Injection dans les logs : entrée utilisateur écrite telle quelle (retours à la ligne).
-- Pas d'alerte ni de supervision prévue (aucun envoi vers un outil d'alerte, erreurs simplement avalées). Si la config de supervision n'est pas dans le dépôt, classe la catégorie comme « à confirmer » plutôt que comme un problème.
+**A09 — Logging and alerting**
+- Security events not logged: failed logins, access denials, permission changes, admin actions.
+- Sensitive data in logs: passwords, tokens, card numbers, full request bodies.
+- Log injection: user input written as is (line breaks).
+- No alerting or monitoring planned (nothing sent to an alerting tool, errors simply swallowed). If the monitoring configuration is not in the repository, mark the category "to confirm" rather than as an issue.
 
-**A10 — Mauvaise gestion des conditions exceptionnelles**
-- « Fail open » : un `try/catch` qui, en cas d'erreur, laisse passer la requête (`catch { return true }`, `except: pass` dans une vérification d'autorisation, valeur par défaut permissive si un service de droits ne répond pas).
-- Exceptions avalées en silence (`catch {}`, `except: pass`) dans des chemins sensibles.
-- Messages d'erreur ou stack traces renvoyés au client.
-- Ressources non libérées en cas d'erreur (transactions non annulées, fichiers ou verrous non libérés), états partiels incohérents.
-- Absence de limites : taille de requête ou de fichier, profondeur JSON, expressions régulières vulnérables au ReDoS, délais d'attente (timeouts) absents sur les appels externes.
-- Promesses rejetées sans gestion, erreurs de logique sur les cas limites (valeurs nulles, négatives, vides, très grandes).
+**A10 — Mishandling of exceptional conditions**
+- Failing open: a `try/catch` that lets the request through on error (`catch { return true }`, `except: pass` in an authorization check, a permissive default when a permissions service does not respond).
+- Exceptions silently swallowed (`catch {}`, `except: pass`) in sensitive paths.
+- Error messages or stack traces returned to the client.
+- Resources not released on error (transactions not rolled back, files or locks not released), inconsistent partial states.
+- Missing limits: request or file size, JSON depth, regular expressions vulnerable to ReDoS, missing timeouts on external calls.
+- Unhandled rejected promises, logic errors on edge cases (null, negative, empty, very large values).
 
-### 3. Confirmer chaque problème avant de le signaler
+### 3. Confirm each issue before reporting it
 
-Un rapport plein de faux positifs fait perdre du temps et la confiance de l'équipe. Avant d'inscrire un problème :
+A report full of false positives wastes time and the team's trust. Before listing an issue:
 
-- Remonte le flux : la donnée vient-elle vraiment de l'utilisateur ? Un middleware global, une validation en amont ou une protection par défaut du framework la neutralise-t-elle déjà ?
-- Vérifie que le code est atteignable (pas du code mort, des tests ou un exemple de doc). Les fichiers de test et les fixtures peuvent contenir de faux secrets : signale-les seulement s'ils ressemblent à de vrais identifiants.
-- Si tu n'es pas sûr, garde le problème mais classe-le « À confirmer » et explique ce qu'il faudrait vérifier.
+- Trace the data flow: does the data really come from the user? Does a global middleware, upstream validation or a framework default already neutralize it?
+- Check that the code is reachable (not dead code, tests or a documentation example). Test files and fixtures may contain fake secrets: report them only if they look like real credentials.
+- If you are unsure, keep the issue but mark it "To confirm" and explain what should be checked.
 
-Décris l'impact en une phrase (ce qu'un attaquant pourrait obtenir), sans écrire de charge d'exploitation prête à l'emploi : le but est de corriger, pas d'attaquer.
+Describe the impact in one sentence (what an attacker could achieve), without writing a ready-to-use exploit payload: the goal is to fix, not to attack.
 
-### 4. Questions de conception (A06)
+### 4. Design questions (A06)
 
-Après l'analyse, ajoute une courte section avec 3 à 5 questions maximum, choisies en fonction de ce que tu as vu. Elles portent sur ce que le code ne peut pas montrer : modèle de menace, données sensibles traitées, séparation des clients, sauvegardes, supervision et alertes en production, gestion des secrets en production, processus de mise à jour des dépendances. Pas de questionnaire générique : chaque question doit être liée à ce projet.
+After the analysis, add a short section with 3 to 5 questions at most, chosen based on what you saw. They cover what the code cannot show: threat model, sensitive data handled, tenant separation, backups, production monitoring and alerting, production secrets management, dependency update process. No generic questionnaire: each question must relate to this project.
 
-### 5. Gravité
+### 5. Severity
 
-Utilise quatre niveaux et justifie-les en une phrase :
+Use four levels and justify each in one sentence:
 
-- **Critique** : exploitable à distance sans authentification, avec un impact grave (exécution de code, injection SQL sur un endpoint public, contournement de l'authentification, secret de production exposé).
-- **Élevée** : exploitable avec un compte simple ou sous une condition fréquente (IDOR, XSS stocké, SSRF, hachage faible des mots de passe).
-- **Moyenne** : demande une condition supplémentaire ou a un impact limité (en-têtes manquants, XSS réfléchi avec protections partielles, absence de limitation de débit).
-- **Faible** : bonne pratique ou défense en profondeur (version divulguée, journalisation incomplète).
+- **Critical**: remotely exploitable without authentication, with serious impact (code execution, SQL injection on a public endpoint, authentication bypass, exposed production secret).
+- **High**: exploitable with a regular account or under a common condition (IDOR, stored XSS, SSRF, weak password hashing).
+- **Medium**: requires an extra condition or has limited impact (missing headers, reflected XSS with partial protections, no rate limiting).
+- **Low**: best practice or defense in depth (version disclosure, incomplete logging).
 
-## Format du rapport
+## Report format
 
-Utilise cette structure :
+Use this structure:
 
 ```markdown
-# Audit Top 10 OWASP 2025 — <nom du projet>
+# OWASP Top 10 2025 Audit — <project name>
 
-**Périmètre :** <ce qui a été analysé : langages, dossiers, fichiers de config, manifestes, CI> 
-**Hors périmètre / non vérifié :** <ce qui manquait ou a été laissé de côté>
+**Scope:** <what was analyzed: languages, folders, config files, manifests, CI>
+**Out of scope / not verified:** <what was missing or left aside>
 
-## Synthèse
+## Summary
 
-<2 à 4 phrases : niveau de risque global, les 2 ou 3 problèmes à traiter en premier.>
+<2 to 4 sentences: overall risk level, the 2 or 3 issues to fix first.>
 
-| Catégorie | Statut | Problèmes |
+| Category | Status | Issues |
 |---|---|---|
-| A01 Contrôle d'accès | ❌ Problème | 2 (1 critique, 1 élevée) |
-| A02 Mauvaise configuration | ⚠️ À confirmer | 1 |
-| A03 Chaîne d'approvisionnement | ✅ Rien trouvé | 0 |
+| A01 Broken Access Control | ❌ Issue | 2 (1 critical, 1 high) |
+| A02 Security Misconfiguration | ⚠️ To confirm | 1 |
+| A03 Software Supply Chain Failures | ✅ Nothing found | 0 |
 | … | | |
-| A10 Conditions exceptionnelles | ➖ Non vérifiable | — |
+| A10 Mishandling of Exceptional Conditions | ➖ Not verifiable | — |
 
-Statuts : ❌ Problème confirmé · ⚠️ À confirmer · ✅ Rien trouvé dans le périmètre · ➖ Non vérifiable (fichiers absents)
+Statuses: ❌ Confirmed issue · ⚠️ To confirm · ✅ Nothing found in scope · ➖ Not verifiable (files missing)
 
-## Problèmes détaillés
+## Detailed findings
 
-<Classés du plus grave au moins grave.>
+<Sorted from most to least severe.>
 
-### [A05-1] Injection SQL dans la recherche de produits — Critique
+### [A05-1] SQL injection in product search — Critical
 
-- **Emplacement :** `src/routes/products.js:42`
-- **Preuve :**
+- **Location:** `src/routes/products.js:42`
+- **Evidence:**
   ```js
   db.query(`SELECT * FROM products WHERE name LIKE '%${req.query.q}%'`)
   ```
-- **Impact :** n'importe quel visiteur peut lire ou modifier la base de données.
-- **Correctif :**
+- **Impact:** any visitor can read or modify the database.
+- **Fix:**
   ```js
   db.query('SELECT * FROM products WHERE name LIKE ?', [`%${req.query.q}%`])
   ```
 
-## Questions de conception
+## Design questions
 
 1. …
 
-## Prochaines étapes
+## Next steps
 
-<3 à 5 actions par ordre de priorité, et les outils à lancer pour aller plus loin (scanner de dépendances, DAST, test d'intrusion) si c'est pertinent.>
+<3 to 5 actions in priority order, and the tools to run to go further (dependency scanner, DAST, penetration test) when relevant.>
 ```
 
-Quelques règles pour ce rapport :
+A few rules for this report:
 
-- Les dix catégories figurent toujours dans le tableau, même vides, pour que le lecteur voie ce qui a été couvert.
-- « Rien trouvé » ne veut pas dire « sécurisé » : rappelle-le en une ligne dans la synthèse si la plupart des statuts sont ✅.
-- Le correctif est du vrai code adapté au projet, dans son langage et avec son framework, pas un conseil générique.
-- Un même problème présent à plusieurs endroits fait l'objet d'une seule entrée, avec la liste des emplacements.
-- Si l'utilisateur demande ensuite d'appliquer les correctifs, applique-les un par un et résume ce qui a changé.
+- All ten categories always appear in the table, even when empty, so the reader sees what was covered.
+- "Nothing found" does not mean "secure": say so in one line in the summary if most statuses are ✅.
+- The fix is real code adapted to the project, in its language and framework, not generic advice.
+- An issue present in several places gets a single entry listing all locations.
+- If the user then asks you to apply the fixes, apply them one at a time and summarize what changed.
